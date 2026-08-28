@@ -1,60 +1,93 @@
-### Listar usuários
-GET http://localhost:8080/usuarios
-
-### Listar produtos
-GET http://localhost:8080/produtos
-
-### Consultar estoque
-GET http://localhost:8080/estoques
-
-### Criar pedido aprovado
+### Fluxo principal — cartão terminado em 1111: APROVADO (201, pedido PAGO)
 POST http://localhost:8080/pedidos
 Content-Type: application/json
 
 {
   "usuarioId": 1,
-  "itens": [
-    {
-      "produtoId": 1,
-      "quantidade": 2
-    },
-    {
-      "produtoId": 2,
-      "quantidade": 1
-    }
-  ],
+  "itens": [{ "produtoId": 1, "quantidade": 1 }],
   "formaPagamento": "CARTAO",
   "numeroCartao": "4111111111111111"
 }
 
-### Criar pedido com cartão bloqueado
+### Cartão terminado em 0000: BLOQUEADO (422)
 POST http://localhost:8080/pedidos
 Content-Type: application/json
 
 {
   "usuarioId": 1,
-  "itens": [
-    {
-      "produtoId": 1,
-      "quantidade": 1
-    }
-  ],
+  "itens": [{ "produtoId": 1, "quantidade": 1 }],
   "formaPagamento": "CARTAO",
   "numeroCartao": "4111111111110000"
 }
 
-### Criar pedido acima do limite
+### Valor acima de R$ 10.000,00: LIMITE_EXCEDIDO (422)
 POST http://localhost:8080/pedidos
 Content-Type: application/json
 
 {
   "usuarioId": 1,
-  "itens": [
-    {
-      "produtoId": 4,
-      "quantidade": 2
-    }
-  ],
+  "itens": [{ "produtoId": 1, "quantidade": 3 }],
   "formaPagamento": "CARTAO",
-  "numeroCartao": "5555555555554444"
+  "numeroCartao": "4111111111111111"
 }
+
+### Forma de pagamento não suportada (422)
+POST http://localhost:8080/pedidos
+Content-Type: application/json
+
+{
+  "usuarioId": 1,
+  "itens": [{ "produtoId": 3, "quantidade": 1 }],
+  "formaPagamento": "BOLETO",
+  "numeroCartao": "4111111111111111"
+}
+
+### Usuário inativo (400)
+POST http://localhost:8080/pedidos
+Content-Type: application/json
+
+{
+  "usuarioId": 3,
+  "itens": [{ "produtoId": 3, "quantidade": 1 }],
+  "formaPagamento": "CARTAO",
+  "numeroCartao": "4111111111111111"
+}
+
+### ---------- API própria do Contexto de Pagamento ----------
+
+### Listar pagamentos
+GET http://localhost:8080/pagamentos
+
+### Consultar pagamento pelo pedido
+GET http://localhost:8080/pagamentos/pedido/1
+
+### Cobrar diretamente pelo contexto (pedido já pago -> 409, idempotência)
+POST http://localhost:8080/pagamentos
+Content-Type: application/json
+
+{
+  "pedidoId": 1,
+  "formaPagamento": "CARTAO",
+  "numeroCartao": "4111111111111111"
+}
+
+### Cartão malformado (400 — validação do Value Object)
+POST http://localhost:8080/pagamentos
+Content-Type: application/json
+
+{
+  "pedidoId": 2,
+  "formaPagamento": "CARTAO",
+  "numeroCartao": "abc"
+}
+
+### ---------- Consultas de apoio ----------
+
+### Pedidos
+GET http://localhost:8080/pedidos
+
+### Produtos
+GET http://localhost:8080/produtos
+
+### Estoques
+GET http://localhost:8080/estoques

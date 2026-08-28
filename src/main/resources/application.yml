@@ -22,6 +22,19 @@ spring:
       enabled: true
       path: /h2-console
 
+# Configuração do Contexto Delimitado de Pagamento.
+#
+# modo: local  -> o contexto roda dentro do monólito (etapa atual da migração)
+#       remoto -> o contexto já foi extraído e responde como microsserviço
+#
+# Trocar de local para remoto NÃO exige recompilar o contexto de Pedido:
+# é o ponto de comutação do padrão Branch by Abstraction.
+ecommerce:
+  pagamento:
+    modo: local
+    url: http://localhost:8081
+    processador: simulado
+
 server:
   port: 8080
 
